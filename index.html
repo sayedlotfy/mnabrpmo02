@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" id="mainHtml">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>شركة المنابر للاستشارات الهندسية | قسم التصميم</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700&family=Inter:wght@300;400;600&display=swap');
+        
+        :root {
+            --mac-bg: rgba(255, 255, 255, 0.75);
+            --mac-blur: 30px;
+            --mac-border: rgba(255, 255, 255, 0.4);
+            --mac-shadow: 0 10px 40px -10px rgba(0, 0, 0, 0.1);
+        }
+
+        body { 
+            font-family: 'Cairo', 'Inter', sans-serif;
+            background: linear-gradient(145deg, #e2e8f0 0%, #f8fafc 100%);
+            background-attachment: fixed;
+            transition: direction 0.5s ease;
+        }
+
+        .glass-panel {
+            background: var(--mac-bg);
+            backdrop-filter: blur(var(--mac-blur));
+            -webkit-backdrop-filter: blur(var(--mac-blur));
+            border: 1px solid var(--mac-border);
+            box-shadow: var(--mac-shadow);
+            border-radius: 2.5rem;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .glass-panel:hover {
+            box-shadow: 0 20px 50px -15px rgba(0, 0, 0, 0.15);
+        }
+
+        .mac-nav {
+            background: rgba(255, 255, 255, 0.5);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 900px;
+            height: 400px;
+            margin: 0 auto;
+        }
+
+        .lang-toggle {
+            background: rgba(0, 0, 0, 0.05);
+            border-radius: 1rem;
+            padding: 4px;
+            display: flex;
+            gap: 2px;
+        }
+
+        .lang-btn {
+            padding: 6px 16px;
+            border-radius: 0.8rem;
+            font-size: 0.85rem;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        .lang-btn.active {
+            background: white;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            color: #2563eb;
+        }
+
+        .role-badge {
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        
+        .role-badge:hover {
+            transform: scale(1.08) translateY(-3px);
+        }
+
+        [dir="ltr"] .font-arabic { display: none; }
+        [dir="rtl"] .font-english { display: none; }
+    </style>
+</head>
+<body class="min-h-screen pb-20">
+
+    <nav class="mac-nav sticky top-0 z-50 py-4 px-8">
+        <div class="container mx-auto flex justify-between items-center">
+            <div class="flex items-center gap-4">
+                <div class="flex gap-2">
+                    <div class="w-3.5 h-3.5 bg-rose-500 rounded-full shadow-inner"></div>
+                    <div class="w-3.5 h-3.5 bg-amber-400 rounded-full shadow-inner"></div>
+                    <div class="w-3.5 h-3.5 bg-emerald-500 rounded-full shadow-inner"></div>
+                </div>
+                <h1 id="appTitle" class="text-xl font-bold text-slate-900 ml-4 mr-4">شركة المنابر للاستشارات الهندسية | قسم التصميم</h1>
+            </div>
+            
+            <div class="flex items-center gap-6">
+                <div class="lang-toggle">
+                    <button onclick="setLanguage('ar')" id=\"btnAr\" class=\"lang-btn active\">العربية</button>
+                    <button onclick="setLanguage('en')" id=\"btnEn\" class=\"lang-btn\">English</button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container mx-auto px-6 mt-10 max-w-6xl">
+        
+        <section class="glass-panel p-10 mb-10 text-center">
+            <h2 id=\"welcomeTitle\" class=\"text-5xl font-extrabold text-slate-900 mb-4 tracking-tight\">مصفوفة RACI</h2>
+            <p id=\"welcomeDesc\" class=\"text-slate-600 text-lg max-w-3xl mx-auto leading-relaxed\">
+                أداة تفاعلية متطورة لإدارة مصفوفة الصلاحيات بين الرياض والقاهرة. تضمن الوضوح التام في اتخاذ القرار وتوزيع المهام.
+            </p>
+        </section>
+
+        <section class="mb-12">
+            <div class="glass-panel p-8">
+                <div class="mb-8 px-4">
+                    <h3 id=\"chartTitle\" class=\"text-2xl font-bold text-slate-900\">تحليل العبء الوظيفي</h3>
+                    <p id=\"chartDesc\" class=\"text-sm text-slate-500 mt-1\">Role Load Analysis & Resource Allocation Heatmap</p>
+                </div>
+                <div class="chart-container">
+                    <canvas id=\"loadChart\"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <section class="mb-10 sticky top-24 z-40">
+            <div class="glass-panel p-6 grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div>
+                    <label id=\"labelRole\" class=\"block text-xs font-bold text-slate-400 mb-2 px-2 uppercase tracking-widest\">الدور الوظيفي</label>
+                    <select id=\"roleFilter\" class=\"w-full bg-white/60 border-none rounded-2xl px-5 py-3 shadow-sm focus:ring-4 focus:ring-blue-200 transition appearance-none cursor-pointer\">
+                    </select>
+                </div>
+                <div>
+                    <label id=\"labelPhase\" class=\"block text-xs font-bold text-slate-400 mb-2 px-2 uppercase tracking-widest\">المرحلة</label>
+                    <select id=\"phaseFilter\" class=\"w-full bg-white/60 border-none rounded-2xl px-5 py-3 shadow-sm focus:ring-4 focus:ring-blue-200 transition appearance-none cursor-pointer\">
+                    </select>
+                </div>
+                <div>
+                    <label id=\"labelSearch\" class=\"block text-xs font-bold text-slate-400 mb-2 px-2 uppercase tracking-widest\">بحث</label>
+                    <input type="text" id=\"searchInput\" class=\"w-full bg-white/60 border-none rounded-2xl px-5 py-3 shadow-sm focus:ring-4 focus:ring-blue-200 transition\">
+                </div>
+            </div>
+        </section>
+
+        <section id=\"matrixGrid\" class=\"space-y-6\">
+        </section>
+
+    </main>
+
+    <script>
+        let currentLang = 'ar';
+        const uiStrings = {
+            ar: {
+                appTitle: \"شركة المنابر للاستشارات الهندسية | قسم التصميم\",
+                welcomeTitle: \"مصفوفة RACI\",
+                welcomeDesc: \"أداة تفاعلية متطورة لإدارة مصفوفة الصلاحيات بين الرياض والقاهرة. تضمن الوضوح التام في اتخاذ القرار وتوزيع المهام.\",
+                chartTitle: \"تحليل العبء الوظيفي\",
+                chartDesc: \"تحليل حجم المسؤوليات (R) وضغط اتخاذ القرار (A) على كل دور.\",
+                labelRole: \"الدور الوظيفي\",
+                labelPhase: \"المرحلة\",
+                labelSearch: \"بحث عن نشاط...\",
+                allRoles: \"كافة الأدوار\",
+                allPhases: \"كافة المراحل\",
+                noteLabel: \"💡 ملاحظة:\",
+                phases: {
+                    \"1\": \"1. التسعير والتعاقد\",
+                    \"2\": \"2. الدراسات والفكرة\",
+                    \"3\": \"3. تطوير التصميم\",
+                    \"4\": \"4. الموافقات والرخصة\",
+                    \"5\": \"5. المخططات التفصيلية\",
+                    \"6\": \"6. التسليم والإغلاق\",
+                    \"7\": \"7. الأنشطة المستمرة\"
+                }
+            },
+            en: {
+                appTitle: \"Al Mnabr Engineering | Design Department\",
+                welcomeTitle: \"RACI Matrix\",
+                welcomeDesc: \"Advanced interactive tool for managing the authority matrix between Riyadh and Cairo. Ensures total clarity in decision-making and task distribution.\",
+                chartTitle: \"Role Load Analysis\",
+                chartDesc: \"Analysis of responsibilities (R) and decision-making pressure (A) per role.\",
+                labelRole: \"Job Role\",
+                labelPhase: \"Project Phase\",
+                labelSearch: \"Search activities...\",
+                allRoles: \"All Roles\",
+                allPhases: \"All Phases\",
+                noteLabel: \"💡 Note:\",
+                phases: {
+                    \"1\": \"1. Pricing & Contracting\",
+                    \"2\": \"2. Studies & Concept\",
+                    \"3\": \"3. Design Development\",
+                    \"4\": \"4. Approvals & Permits\",
+                    \"5\": \"5. Detailed Drawings\",
+                    \"6\": \"6. Project Closing\",
+                    \"7\": \"7. Recurring Activities\"
+                }
+            }
+        };
+
+        const roleKeys = {
+            \"design_mgmt\": { ar: \"إدارة التصميم\", en: \"Design Mgmt\" },
+            \"bd_sales\": { ar: \"تطوير الأعمال\", en: \"BD & Sales\" },
+            \"exec_mgmt\": { ar: \"الإدارة التنفيذية\", en: \"Exec Mgmt\" },
+            \"pm_riyadh\": { ar: \"مدير المشروع\", en: \"PM Riyadh\" },
+            \"pricing\": { ar: \"وحدة التسعير\", en: \"Pricing Unit\" },
+            \"coord_cairo\": { ar: \"منسق القاهرة\", en: \"Cairo Coord\" },
+            \"team_cairo\": { ar: \"الفريق الفني\", en: \"Technical Team\" },
+            \"licensing_team\": { ar: \"التراخيص\", en: \"Licensing\" },
+            \"finance\": { ar: \"المالية\", en: \"Finance\" },
+            \"contracts\": { ar: \"العقود\", en: \"Contracts\" }
+        };
+
+        const raciData = [
+            { 
+                id: 99, 
+                phase: \"1\", 
+                activity: { ar: \"مناقشة الفرصة الأولية للمشروع\", en: \"Initial Project Opportunity Discussion\" }, 
+                bd_sales: \"R\", 
+                design_mgmt: \"A\", 
+                pm_riyadh: \"C\", 
+                coord_cairo: \"-\", 
+                team_cairo: \"C\", 
+                exec_mgmt: \"C\", 
+                pricing: \"C\", 
+                licensing_team: \"C\", 
+                finance: \"-\", 
+                contracts: \"-\", 
+                note: { ar: \"أول إجراء قبل التسعير\", en: \"First step before pricing\" } 
+            },
+            { id: 101, phase: \"1\", activity: { ar: \"التواصل مع العميل\", en: \"Initial Client Contact\" }, bd_sales: \"R\", design_mgmt: \"A\", exec_mgmt: \"C\", pricing: \"R\", pm_riyadh: \"I\" },
+            { id: 106, phase: \"1\", activity: { ar: \"تحديد السعر النهائي\", en: \"Setting Final Price\" }, pm_riyadh: \"C\", design_mgmt: \"R\", exec_mgmt: \"A\", pricing: \"C\" },
+            { id: 201, phase: \"2\", activity: { ar: \"تعميد بدء العمل\", en: \"Start Authorization\" }, pm_riyadh: \"A\", coord_cairo: \"R\", design_mgmt: \"C\", exec_mgmt: \"I\" },
+            { id: 207, phase: \"2\", activity: { ar: \"مراجعة تطابق الكود\", en: \"Code Compliance Review\" }, coord_cairo: \"A/R\", design_mgmt: \"C\", pm_riyadh: \"I\", licensing_team: \"C\" },
+            { id: 303, phase: \"3\", activity: { ar: \"فحص التنسيق الفني\", en: \"Coordination Review\" }, coord_cairo: \"A/R\", design_mgmt: \"C\", pm_riyadh: \"I\" },
+            { id: 401, phase: \"4\", activity: { ar: \"رفع طلب الترخيص\", en: \"Permit Application Submission\" }, pm_riyadh: \"A\", licensing_team: \"R\", coord_cairo: \"I\" },
+            { id: 504, phase: \"5\", activity: { ar: \"التسليم النهائي للعميل\", en: \"Final Client Submission\" }, pm_riyadh: \"A\", coord_cairo: \"R\", design_mgmt: \"I\", exec_mgmt: \"I\" },
+            { id: 701, phase: \"7\", activity: { ar: \"طلب إصدار المطالبات\", en: \"Invoicing Requests\" }, pm_riyadh: \"R\", design_mgmt: \"A/C\", finance: \"I\" },
+            { id: 704, phase: \"7\", activity: { ar: \"إدارة أوامر التغيير\", en: \"Change Orders Management\" }, pm_riyadh: \"R\", coord_cairo: \"C\", team_cairo: \"C\", contracts: \"C\", design_mgmt: \"A\", note: { ar: \"إدارة تعديلات النطاق والموازنة\", en: \"Managing scope and budget adjustments\" } },
+            { id: 706, phase: \"7\", activity: { ar: \"إدارة وثائق المشروع\", en: \"Project Documentation Mgmt\" }, pm_riyadh: \"A/R\", team_cairo: \"I\", coord_cairo: \"I\" }
+        ];
+
+        let loadChartInstance = null;
+
+        function setLanguage(lang) {
+            currentLang = lang;
+            const html = document.getElementById('mainHtml');
+            html.dir = lang === 'ar' ? 'rtl' : 'ltr';
+            html.lang = lang;
+
+            document.getElementById('btnAr').classList.toggle('active', lang === 'ar');
+            document.getElementById('btnEn').classList.toggle('active', lang === 'en');
+
+            document.getElementById('appTitle').innerText = uiStrings[lang].appTitle;
+            document.getElementById('welcomeTitle').innerText = uiStrings[lang].welcomeTitle;
+            document.getElementById('welcomeDesc').innerText = uiStrings[lang].welcomeDesc;
+            document.getElementById('chartTitle').innerText = uiStrings[lang].chartTitle;
+            document.getElementById('chartDesc').innerText = uiStrings[lang].chartDesc;
+            document.getElementById('labelRole').innerText = uiStrings[lang].labelRole;
+            document.getElementById('labelPhase').innerText = uiStrings[lang].labelPhase;
+            document.getElementById('labelSearch').innerText = uiStrings[lang].labelSearch;
+
+            updateFilters();
+            renderMatrix();
+            updateChart();
+        }
+
+        function updateFilters() {
+            const rf = document.getElementById('roleFilter');
+            const pf = document.getElementById('phaseFilter');
+            
+            const prevRole = rf.value;
+            const prevPhase = pf.value;
+
+            rf.innerHTML = `<option value=\"all\">${uiStrings[currentLang].allRoles}</option>`;
+            Object.entries(roleKeys).forEach(([k, v]) => {
+                rf.innerHTML += `<option value=\"${k}\">${v[currentLang]}</option>`;
+            });
+
+            pf.innerHTML = `<option value=\"all\">${uiStrings[currentLang].allPhases}</option>`;
+            Object.entries(uiStrings[currentLang].phases).forEach(([k, v]) => {
+                pf.innerHTML += `<option value=\"${k}\">${v}</option>`;
+            });
+
+            if(prevRole) rf.value = prevRole;
+            if(prevPhase) pf.value = prevPhase;
+        }
+
+        function updateChart() {
+            const ctx = document.getElementById('loadChart').getContext('2d');
+            const roles = Object.keys(roleKeys);
+            const dataSets = roles.map(key => {
+                let r=0, a=0, c=0, i=0;
+                raciData.forEach(row => {
+                    const val = row[key] || '-';
+                    if(val.includes('R')) r++;
+                    if(val.includes('A')) a++;
+                    if(val.includes('C')) c++;
+                    if(val.includes('I')) i++;
+                });
+                return { r, a, c, i };
+            });
+
+            if(loadChartInstance) loadChartInstance.destroy();
+
+            loadChartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: roles.map(k => roleKeys[k][currentLang]),
+                    datasets: [
+                        { label: 'Responsible (R)', data: dataSets.map(d => d.r), backgroundColor: 'rgba(34, 197, 94, 0.8)' },
+                        { label: 'Accountable (A)', data: dataSets.map(d => d.a), backgroundColor: 'rgba(239, 68, 68, 0.8)' },
+                        { label: 'Consulted (C)', data: dataSets.map(d => d.c), backgroundColor: 'rgba(234, 179, 8, 0.8)' },
+                        { label: 'Informed (I)', data: dataSets.map(d => d.i), backgroundColor: 'rgba(96, 165, 250, 0.8)' }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    indexAxis: 'y',
+                    scales: { x: { stacked: true }, y: { stacked: true } },
+                    plugins: { 
+                        legend: { position: 'bottom', labels: { font: { family: currentLang === 'ar' ? 'Cairo' : 'Inter' } } }
+                    }
+                }
+            });
+        }
+
+        function getBadgeStyle(val) {
+            if(val.includes('A')) return 'bg-red-500 text-white shadow-lg shadow-red-200';
+            if(val.includes('R')) return 'bg-emerald-500 text-white shadow-lg shadow-emerald-200';
+            if(val.includes('C')) return 'bg-amber-400 text-slate-900 shadow-lg shadow-amber-100';
+            if(val.includes('I')) return 'bg-sky-400 text-white shadow-lg shadow-sky-100';
+            return 'bg-slate-100 text-slate-300';
+        }
+
+        function renderMatrix() {
+            const grid = document.getElementById('matrixGrid');
+            const roleVal = document.getElementById('roleFilter').value;
+            const phaseVal = document.getElementById('phaseFilter').value;
+            const searchVal = document.getElementById('searchInput').value.toLowerCase();
+
+            grid.innerHTML = '';
+
+            const filtered = raciData.filter(item => {
+                const matchesRole = roleVal === 'all' || (item[roleVal] && item[roleVal] !== '-');
+                const matchesPhase = phaseVal === 'all' || item.phase === phaseVal;
+                const matchesSearch = searchVal === '' || item.activity[currentLang].toLowerCase().includes(searchVal);
+                return matchesRole && matchesPhase && matchesSearch;
+            });
+
+            filtered.forEach(task => {
+                const card = document.createElement('div');
+                card.className = 'glass-panel p-8 flex flex-col md:flex-row gap-8 items-start md:items-center hover:translate-y-[-5px] transition-all';
+                
+                let rolesHtml = `<div class=\"grid grid-cols-3 sm:grid-cols-5 md:grid-cols-10 gap-3 w-full\">`;
+                Object.keys(roleKeys).forEach(key => {
+                    const val = task[key] || '-';
+                    const active = val !== '-';
+                    rolesHtml += `
+                        <div class=\"role-badge flex flex-col items-center justify-center p-3 rounded-3xl border border-transparent ${active ? getBadgeStyle(val) : 'bg-slate-50/50 text-slate-200'}\">
+                            <span class=\"text-sm font-black\">${val}</span>
+                            <span class=\"text-[9px] text-center leading-tight mt-1 opacity-90 font-semibold\">${roleKeys[key][currentLang]}</span>
+                        </div>
+                    `;
+                });
+                rolesHtml += '</div>';
+
+                card.innerHTML = `
+                    <div class=\"flex-1 min-w-[300px]\">
+                        <span class=\"text-[11px] font-black text-blue-600 uppercase tracking-widest bg-blue-50 px-3 py-1 rounded-full border border-blue-100\">${uiStrings[currentLang].phases[task.phase]}</span>
+                        <h4 class=\"text-2xl font-bold text-slate-900 mt-4 leading-snug\">${task.activity[currentLang]}</h4>
+                        ${task.note ? `<p class=\"text-xs text-amber-700 mt-4 bg-amber-50/80 px-3 py-2 rounded-2xl border border-amber-100 leading-relaxed\">${uiStrings[currentLang].noteLabel} ${task.note[currentLang]}</p>` : ''}
+                    </div>
+                    <div class=\"w-full md:w-3/5\">
+                        ${rolesHtml}
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            setLanguage('ar');
+
+            const rf = document.getElementById('roleFilter');
+            const pf = document.getElementById('phaseFilter');
+            const si = document.getElementById('searchInput');
+
+            [rf, pf].forEach(el => el.addEventListener('change', renderMatrix));
+            si.addEventListener('input', renderMatrix);
+        });
+    </script>
+</body>
+</html>
